@@ -72,13 +72,24 @@ prototype identifier provided by `wrapper_prototype`.
 * `replace_original_function` is used to control which function should be replaced
 * `post_replacement_code` Allows to provide additional code with the access to the original function
    and to the wrapped function
+* `nofreeze` if set to `true` causes the API not to be freeed. Use this option with caution and make sure that the wrapping is not deletable.
 * `post_wrapping_code` is a list of additional wrapping objects with a similar structure to the
   wrappers, see the section bellow.
 
 ### Post wrapping code
 
-Complex wrappers need to provide additional wrapping code. Currently JSR supports additional
-wrapping of:
+Complex wrappers need to provide additional wrapping code.
+
+You can make the generation of the post wrapping code generation conditional by using `apply_if`, e.g.:
+```js
+				{
+					...
+					apply_if: "!enableGeolocation",
+				}
+```
+(`enableGeolocation` is a Booloean variable)
+
+Currently JSR supports additional wrapping of:
 
 * Definition of a function (used, for example, to reintroduce `Date.now()` function to the wrapped
   `Date` object)
@@ -137,6 +148,16 @@ wrapping of:
 	],
 }
 ```
+* Deleting a property (used when you want to completely disable an API):
+```js
+				{
+					code_type: "delete_properties",
+					parent_object: "navigator",
+					apply_if: "!enableGeolocation",
+					delete_properties: ["geolocation"],
+				}
+```
+
 
 ### The generated wrapper structure
 
